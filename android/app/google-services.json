@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "503087665864",
+    "project_id": "classtrack-bc5db",
+    "storage_bucket": "classtrack-bc5db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:503087665864:android:b98d75fdd30bfb9b074bfd",
+        "android_client_info": {
+          "package_name": "com.example.classtrack"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACJvSFx1hwLCZT8jEmPFtUZZP_tlwdOK8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

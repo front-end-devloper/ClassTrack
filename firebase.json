@@ -1,0 +1,32 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "classtrack-bc5db",
+          "appId": "1:503087665864:android:b98d75fdd30bfb9b074bfd",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "classtrack-bc5db",
+          "configurations": {
+            "android": "1:503087665864:android:b98d75fdd30bfb9b074bfd",
+            "ios": "1:503087665864:ios:e316e7a7b82d37ca074bfd",
+            "macos": "1:503087665864:ios:e316e7a7b82d37ca074bfd",
+            "web": "1:503087665864:web:a75bb5a1dd58234a074bfd",
+            "windows": "1:503087665864:web:60b7fc83acb15270074bfd"
+          }
+        }
+      }
+    }
+  },
+  "functions": {
+    "source": "functions",
+    "codebase": "default"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

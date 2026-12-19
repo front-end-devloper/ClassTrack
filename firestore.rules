@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || hasRole('teacher'));
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.role == resource.data.role;
+      allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+  # Class Collection 
+    match /classes/{classId} {
+      allow read: if isSignedIn();
+      allow create: if hasRole('teacher');
+      allow update, delete: if hasRole('teacher') && resource.data.teacherID == request.auth.uid;
+    }
+
+    match /enrollments/{enrollmentId} {
+      allow read: if isSignedIn() &&
+        (resource.data.studentID == request.auth.uid ||
+          hasRole('teacher') &&
+          get(/databases/$(database)/documents/classes/$(resource.data.classID)).data.teacherID == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.studentID == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.studentID == request.auth.uid;
+    }
+
+
+    match /attendance_sessions/{sessionId} {
+      allow read: if isSignedIn() &&
+        (hasRole('teacher') && resource.data.teacherID == request.auth.uid ||
+          hasRole('student') &&
+          exists(/databases/$(database)/documents/enrollments/$(resource.data.classID)_$(request.auth.uid)));
+      allow create: if hasRole('teacher') &&
+        request.resource.data.teacherID == request.auth.uid &&
+        get(/databases/$(database)/documents/classes/$(request.resource.data.classID)).data.teacherID == request.auth.uid;
+      allow update, delete: if hasRole('teacher') &&
+        resource.data.teacherID == request.auth.uid &&
+        get(/databases/$(database)/documents/classes/$(resource.data.classID)).data.teacherID == request.auth.uid;
+    }
+
+    # Attendance records collection.
+    # this collection stores attendance attempts. 
+    match /attendance_records/{recordId} {
+      allow read: if isSignedIn() &&
+        (resource.data.studentID == request.auth.uid || hasRole('teacher'));
+      # Attendance records must be created and updated by submitAttendance.
+      allow create, update, delete: if false;
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if isSignedIn() && !('answer' in resource.data);
+      allow create, update, delete: if hasRole('teacher');
+    }
+
+    # Correct answers must never be readable by clients.
+    match /attendance_quiz_answers/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /quiz_answer_keys/{quizId} {
+      allow read, write: if false;
+    }
+
+    match /results/{resultId} {
+      allow read: if isSignedIn() && (resource.data.studentID == request.auth.uid || hasRole('teacher'));
+      allow create, update, delete: if false;
+    }
+  }
+}
